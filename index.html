@@ -106,6 +106,15 @@ small{display:block;font-size:13px;font-weight:500;opacity:.6}.rd{color:#d4373f}
 .dr{padding:12px 14px;border-top:1px solid rgba(0,0,0,.08)}.dr b{font-size:18px}.dr .bt{justify-content:flex-start;margin-top:8px;flex-wrap:wrap}.dr .bt button{padding:8px 12px;border:1px solid rgba(0,0,0,.15)}
 .em{padding:20px 14px;opacity:.6}
 #ts{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 70px);transform:translateX(-50%);max-width:88%;background:rgba(30,30,32,.94);color:#fff;font:500 14px system-ui;padding:12px 16px;border-radius:16px;z-index:50;opacity:0;pointer-events:none;transition:opacity .3s}#ts.on{opacity:1}
+.tri3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 14px}
+.bx{border:1.5px solid #1d1d1f;background:#fff;border-radius:16px;padding:10px 6px;min-height:92px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center}
+.bx small{font-size:11px;font-weight:600;color:#1d1d1f;opacity:.75;letter-spacing:.02em}.bx b{font-size:clamp(13px,4.1vw,17px);letter-spacing:-.3px;font-weight:750;word-break:break-word}
+.bx.g b{color:#1f9d55}.bx.r b{color:#d4373f}.bx.f{border-color:transparent}.bx.f small,.bx.f b{color:#111;opacity:1}.bx.f.pos{background:#4cd884}.bx.f.neg{background:#ff6b6b}
+.ov.ff,.ov.ff.on{background:#fff;padding:0;align-items:stretch;z-index:45}
+.ov.ff .pn{max-width:none;width:100%;height:100%;max-height:none;margin:0;border-radius:0;box-shadow:none;background:#fff;padding:calc(env(safe-area-inset-top) + 8px) 14px 0}
+body:has(.ov.ff) .ov:not(.ff){z-index:47}
+.ov.ff #fb>.bt:last-child{bottom:0;margin:8px -14px 0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));border-radius:0;background:rgba(255,255,255,.97);border-top:1px solid rgba(0,0,0,.07)}
+.ov.ff .pn{display:flex;flex-direction:column}.ov.ff #fb{flex:1;display:flex;flex-direction:column}.ov.ff #fb>.bt:last-child{margin-top:auto}.ov.ff .sin{background:#fff}.ov.ff .card{background:rgba(0,0,0,.045)}
 </style></head><body>
 <div id=bgp></div><canvas id=m3></canvas><div id=fm hidden></div><canvas id=sn hidden></canvas>
 <div id=hd><button id=lg>life.</button><div id=tb>
@@ -335,6 +344,9 @@ const spRow=(x,fm)=>`<div class="sr${x.st==='x'?' cx':''}" data-m=${x.id}><div c
 const spMini=(x,fm)=>`<div class=ev data-e2=${x.id}><span style="flex:1;${x.st==='p'?'opacity:.45;text-decoration:line-through':''}"><b>${esc(x.t)}</b><small>${esc(x.c||'')} · ${esc(pnm()[x.pe||0])}</small></span><span class=ic>${micon(x.mp||'')}</span><b>${fm(x.a)}</b></div>`;
 const qm=(x,q)=>{if(!q)return true;const hay=nz([x.t,x.c,pnm()[x.pe||0],x.mp,dfm(x.d),x.d,x.nt,(x.a/100).toFixed(2),(x.a/100).toFixed(2).replace('.',','),eu(x.a)].join(' '));return nz(q).split(/\s+/).filter(Boolean).every(w=>hay.includes(w))};
 const inPer=x=>SP.per==='a'||(SP.per==='y'?x.d.slice(0,4)===String(F.y):x.d.slice(0,7)===ymS());
+const incAuto=ym=>fMv().filter(x=>x.ty==='u'&&x.st==='p'&&!x.rt&&x.d.slice(0,7)===ym).reduce((s,x)=>s+x.a,0);
+const incM=ym=>M.inc&&M.inc[ym]!=null?M.inc[ym]:incAuto(ym);
+const incP=()=>{if(SP.per==='m')return incM(ymS());if(SP.per==='y')return Array.from({length:12},(_,i)=>incM(F.y+'-'+String(i+1).padStart(2,'0'))).reduce((a,b)=>a+b,0);const ys=new Set([...Object.keys(M.inc||{}),...fMv().filter(x=>x.ty==='u'&&x.st==='p'&&!x.rt).map(x=>x.d.slice(0,7))]);return[...ys].reduce((s,y)=>s+incM(y),0)};
 const spSet=(np,sp)=>fMv().filter(x=>x.ty==='e'&&!x.rt&&(np||inPer(x))&&(!SP.fc.length||SP.fc.includes(x.c||'Altro'))&&(!SP.fm.length||SP.fm.includes(x.mp||''))&&(!SP.fs||x.st===SP.fs)&&(sp||!SP.fp.length||SP.fp.includes(x.pe||0))&&qm(x,SP.q));
 const undoT=x=>{const t=$('#ts');t.innerHTML='<span>Spesa eliminata</span><span id=un class=unb><svg viewBox="0 0 100 36" preserveAspectRatio=none><rect x=1.5 y=1.5 width=97 height=33 rx=16.5 pathLength=1 vector-effect=non-scaling-stroke /></svg><b>Annulla</b></span>';t.style.pointerEvents='auto';t.classList.add('on');clearTimeout(t._);const off=()=>{t.classList.remove('on');t.style.pointerEvents=''};t._=setTimeout(off,5000);$('#un').onclick=()=>{delete x.tr;syn(x);save(x);refresh();off()}};
 const delM=x=>{hap();x.tr=Date.now();delete x.due;x.done=true;save(x);refresh();undoT(x)};
@@ -369,12 +381,13 @@ const finR=()=>{const o=$('.ff');if(!o)return;const p=o.querySelector('#fb'),L=f
  inM=x=>x.d.slice(0,7)===ym,grp=a=>a.slice().sort((x,y)=>x.d<y.d?1:-1).map(x=>spRow(x,fm)).join('');
  let h=F.tab==='s'?'':`<div class=fr><span data-t="s">‹ Spese</span></div><h2 style="margin:4px 14px 0">${{e:'Entrate',l:'Lavoro',b:'Banca',c:'Contanti',p:'Spese future',t:'Statistiche'}[F.tab]}</h2>`;
  if(F.tab==='s'){
-  const B=spSet(0),Bp=spSet(0,1),tt=tot(B),lbl=SP.per==='a'?'Tutto':SP.per==='y'?String(F.y):MESI[F.m]+' '+F.y,pp=pnm().map((_,i)=>tot(Bp.filter(x=>(x.pe||0)===i))),C={};
+  const B=spSet(0),Bp=spSet(0,1),tt=tot(B),PS=tot(L.filter(x=>x.ty==='e'&&!x.rt&&inPer(x))).t,INC=incP(),BAL=INC-PS,lbl=SP.per==='a'?'Tutto':SP.per==='y'?String(F.y):MESI[F.m]+' '+F.y,pp=pnm().map((_,i)=>tot(Bp.filter(x=>(x.pe||0)===i))),C={};
   B.filter(x=>x.st!=='x').forEach(x=>{const c=x.c||'Altro';(C[c]=C[c]||{t:0,n:0,p:0}).t+=x.a;C[c].n++;if(x.st==='p')C[c].p+=x.a});KS=Object.keys(C).sort((a,b)=>C[b].t-C[a].t);
   const bm={};B.filter(x=>x.st!=='x').forEach(x=>{const m=x.mp||'Altro';bm[m]=(bm[m]||0)+x.a});
   const cc=(on,l,at)=>`<span ${at} class="${on?'a':''}"><i class=cc></i>${l}</span>`;
   h+=chip([['m','Mese'],['y','Anno'],['a','Tutto']],'pr',SP.per)
   +`<div class=bt style="justify-content:space-between;align-items:center"><button data-${SP.per==='y'?'yy':'f'}=-1 ${SP.per==='a'?'style="visibility:hidden"':''}>‹</button><b class=mh data-cal=1>${lbl} ▾</b><button data-${SP.per==='y'?'yy':'f'}=1 ${SP.per==='a'?'style="visibility:hidden"':''}>›</button></div>`
+  +`<div class=tri3><div class="bx g" data-inc=1><small>${SP.per==='m'?'Incasso ✎':'Incassi'}</small><b>${fm(INC)}</b></div><div class="bx r"><small>Spese</small><b>${fm(PS)}</b></div><div class="bx f ${BAL<0?'neg':'pos'}"><small>Bilancio</small><b>${BAL<0?'−':''}${fm(Math.abs(BAL))}</b></div></div>`
   +`<div class=tb2><div class=big id=bigv data-v=${tt.p}>${fm(tt.p)}</div><span class=tgt>di ${fm(tt.t)}</span></div>${bar(tt.p,tt.t).replace('<i ','<i id=bfill ')}<div class=sub>Da pagare ${fm(tt.r)} · ${pnm().map((n,i)=>esc(n)+' '+fm(pp[i].p)).join(' · ')}</div>`
   +`<div class=hs>${pnm().map((n,i)=>cc(SP.fp.includes(i),esc(n),`data-fp=${i}`)).join('')}${mets().map((m,i)=>cc(SP.fm.includes(m),esc(m),`data-me=${i}`)).join('')}${cc(SP.fc.length,'Categorie'+(SP.fc.length?' ('+SP.fc.length+')':'')+' ▾','data-fct=1')}${cc(SP.fs==='d','Da pagare','data-fs=d')}</div>`
   +(SP.cat?`<div class=hs style="flex-wrap:wrap;overflow:visible">${cats().map((c,i)=>cc(SP.fc.includes(c),esc(c),`data-fc=${i}`)).join('')}</div>`:'')
@@ -436,9 +449,9 @@ const showFin=()=>{if($('.ff'))return;const n=new Date();F.y=n.getFullYear();F.m
  const tg=(a,v)=>{const i=a.indexOf(v);i<0?a.push(v):a.splice(i,1);hap()};
  let swd=0;
  pn.onclick=e=>{if(swd)return;const op=e.target.closest('.sr.op');if(op&&!e.target.closest('[data-d]')){op.classList.remove('op');op.querySelector('.sin').style.transform='';return}
-  const b=e.target.closest('[data-t],[data-h],[data-f],[data-yy],[data-m],[data-p],[data-d],[data-me],[data-fp],[data-fc],[data-fct],[data-fs],[data-cal],[data-a],[data-vw],[data-pr],[data-cx],[data-co],[data-w]');if(!b)return;const D=b.dataset;
+  const b=e.target.closest('[data-t],[data-h],[data-f],[data-yy],[data-m],[data-p],[data-d],[data-me],[data-fp],[data-fc],[data-fct],[data-fs],[data-cal],[data-inc],[data-a],[data-vw],[data-pr],[data-cx],[data-co],[data-w]');if(!b)return;const D=b.dataset;
   if(D.t){F.tab=D.t;return finR()}if(D.h){F.hid=F.hid?0:1;return finR()}
-  if(D.pr){SP.per=D.pr;return finR()}if(D.vw){SP.vw=D.vw;return finR()}if(D.cal)return spCal();
+  if(D.pr){SP.per=D.pr;return finR()}if(D.vw){SP.vw=D.vw;return finR()}if(D.cal)return spCal();if(D.inc){if(SP.per!=='m')return toast('Scegli un mese per impostare l’incasso');return ask('Incasso del mese',[{type:'number',ph:'Lascia vuoto per il calcolo automatico',v:M.inc&&M.inc[ymS()]!=null?(M.inc[ymS()]/100).toFixed(2):''}]).then(q=>{if(!q)return;M.inc=M.inc||{};q[0]===''?delete M.inc[ymS()]:M.inc[ymS()]=Math.abs(cts(q[0]));setM();finR()})}
   if(D.fp!=null){tg(SP.fp,+D.fp);return finR()}if(D.me!=null){tg(SP.fm,mets()[+D.me]);return finR()}if(D.fc!=null){tg(SP.fc,cats()[+D.fc]);return finR()}
   if(D.fct){SP.cat=SP.cat?0:1;return finR()}if(D.fs){SP.fs=SP.fs?'':'d';hap();return finR()}
   if(D.f){F.dir=+D.f;F.m+=+D.f;if(F.m<0){F.m=11;F.y--}if(F.m>11){F.m=0;F.y++}return finR()}if(D.yy){F.dir=+D.yy;F.y+=+D.yy;return finR()}
