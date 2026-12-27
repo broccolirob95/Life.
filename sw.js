@@ -1,4 +1,4 @@
-const C='life-v60',A=['./','index.html','manifest.webmanifest','icon2-180.png','icon2-192.png','icon2-512.png'];
+const C='life-v61',A=['./','index.html','manifest.webmanifest','icon2-180.png','icon2-192.png','icon2-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(A)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>clients.claim()))});
 /* rete prima (così gli aggiornamenti arrivano subito), cache solo se offline */
